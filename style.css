@@ -13,3 +13,23 @@
 .symbol svg{display:block}
 @media(max-width:800px){.track{height:7px}.bars{gap:4px}.legend{font-size:13px;gap:12px}}
 @media(prefers-reduced-motion:reduce){.day:not(:disabled):hover{transform:none}}
+
+/* Monthly summary: the same activity colors and missing-data pattern. */
+.monthly-summary{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+.summary-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin-bottom:14px}
+.summary-heading h2{margin:0}
+#summary-period{margin:0;color:var(--muted);font-size:13px}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.summary-card{border-radius:15px;padding:24px;min-width:0}
+.summary-card.sleep{background:#e9e1f4;color:#58437e;--accent:var(--sleep)}
+.summary-card.walk{background:#dce9dc;color:#395d41;--accent:var(--walk)}
+.summary-card h3{font-size:15px;font-weight:650;margin:0 0 18px}
+.summary-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.summary-label{font-size:12px}
+.summary-value{font-size:clamp(22px,2.8vw,34px);letter-spacing:-.7px;font-weight:550;font-variant-numeric:tabular-nums;line-height:1.2;margin:8px 0 0}
+.summary-coverage{margin-top:22px}
+.coverage-label,.coverage-unavailable{font-size:12px}
+.coverage-track{height:11px;border-radius:6px;overflow:hidden;margin:7px 0;background:repeating-linear-gradient(135deg,#bdbdb8 0 2px,#e4e4df 2px 5px)}
+.coverage-valid{height:100%;background:var(--accent);border-radius:6px}
+@media(max-width:740px){.summary-grid{grid-template-columns:1fr}.summary-card{padding:20px}}
+@media(max-width:360px){.summary-numbers{grid-template-columns:1fr}}

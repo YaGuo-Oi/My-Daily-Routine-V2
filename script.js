@@ -13,7 +13,39 @@ function defaultDay(m){
  ||days.find(r=>r.sleep!==null||(r.walk!==null&&r.status!=='invalid'))
  ||days[0])?.date || keyFor(m,1);
 }
+// Calculate monthly totals, daily averages and recording coverage.
+function monthlyStats(rows, key){
+ const valid=rows.filter(r=>Number.isFinite(r[key])&&r[key]>=0&&(key!=='walk'||r.status!=='invalid'));
+ const total=valid.reduce((sum,r)=>sum+r[key],0);
+ return {total:valid.length?total:null,average:valid.length?Math.round(total/valid.length):null,valid:valid.length,unavailable:rows.length-valid.length,days:rows.length};
+}
+function renderSummary(){
+ const rows=[...records.values()].filter(r=>r.date.startsWith(keyFor(month,1).slice(0,7)));
+ const last=rows.at(-1)?.date;
+ const period=rows.length?months[month-8]+' '+Number(rows[0].date.slice(-2))+'–'+Number(last.slice(-2))+', 2026 · '+rows.length+' days in collection period':'No dates in collection period';
+ d3.select('#summary-period').text(period);
+ const data=metrics.map(m=>({...m,...monthlyStats(rows,m.key)}));
+ const cards=d3.select('#summary-cards').selectAll('.summary-card').data(data,d=>d.key).join('article').attr('class',d=>'summary-card '+d.key);
+ cards.each(function(d){
+  const card=d3.select(this);
+  card.selectAll('*').remove();
+  card.append('h3').text(d.label);
+  const numbers=card.append('div').attr('class','summary-numbers');
+  [{label:'Total recorded',value:d.total},{label:'Average per recorded day',value:d.average}].forEach(item=>{
+   const block=numbers.append('div');
+   block.append('div').attr('class','summary-label').text(item.label);
+   block.append('div').attr('class','summary-value').text(item.value===null?'—':format(item.value));
+  });
+  const coverage=card.append('div').attr('class','summary-coverage');
+  coverage.append('div').attr('class','coverage-label').text(d.valid+' of '+d.days+' days recorded');
+  const track=coverage.append('div').attr('class','coverage-track').attr('role','img').attr('aria-label',d.valid+' of '+d.days+' days have valid records');
+  track.append('div').attr('class','coverage-valid').style('width',(d.days?d.valid/d.days*100:0)+'%');
+  coverage.append('div').attr('class','coverage-unavailable').text(d.unavailable+' unavailable '+(d.unavailable===1?'day':'days'));
+ });
+}
+
 function render(){
+ renderSummary();
  d3.select('#months').selectAll('button').data(months).join('button').text(d=>d).attr('class',(d,i)=>i+8===month?'active':null).attr('aria-pressed',(d,i)=>i+8===month).on('click',(e,d)=>{month=months.indexOf(d)+8;selected=defaultDay(month);render();});
  d3.select('#filters').selectAll('button').data([{id:'all',name:'All'},{id:'sleep',name:'Sleep'},{id:'walk',name:'Walking'}]).join('button').text(d=>d.name).attr('class',d=>d.id===filter?'active':null).attr('aria-pressed',d=>d.id===filter).on('click',(e,d)=>{filter=d.id;render();});
  d3.select('#month-title').text(months[month-8]+' 2026');
